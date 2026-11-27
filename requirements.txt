@@ -1,0 +1,10 @@
+# Python 3.10+
+# Core scientific stack (Eras 1-2)
+numpy>=1.24
+scipy>=1.10
+
+# Later eras (3-5) add embedding / vector-index / LLM-client libraries.
+# Pin them here as the corresponding labs are written, e.g.:
+# sentence-transformers>=2.2
+# hnswlib>=0.8
+# faiss-cpu>=1.7   ; optional alternative to hnswlib
