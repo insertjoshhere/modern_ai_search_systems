@@ -44,6 +44,13 @@ model's own reasoning**.
 - **RL with Verifiable Rewards (RLVR)**: training a policy when correctness is
   checkable.
 
+> **In the workplace.** Reasoning search spends tokens — sometimes a lot — to
+> think, so **observability & cost attribution** is the difference between
+> "adaptive compute" and a runaway bill. You need to see how much a request spent
+> thinking and tie it back to the query, which is exactly what a bounded,
+> attributed compute budget enforces. See
+> [cross-cutting concerns](../../resources/cross-cutting-concerns.md).
+
 ## Labs
 
 | Lab | Goal | Success criterion |

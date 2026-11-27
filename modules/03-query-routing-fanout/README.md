@@ -42,6 +42,14 @@ evidence is weak.
 - Framing routing as an RL problem: states, actions, reward (answer quality
   minus cost/latency).
 
+> **In the workplace.** This is where **observability & cost attribution** gets
+> real: once a request fans out to several backends, you need to see which ones
+> it hit, how long each took, and what each cost — otherwise a budget is
+> unenforceable. Lab 3.2 already treats cost as a measured, budgeted quantity;
+> attribution is what makes that budget stick. **Permissions** matter too: route
+> only to sources the user is authorized to query. See
+> [cross-cutting concerns](../../resources/cross-cutting-concerns.md).
+
 ## Labs
 
 | Lab | Goal | Success criterion |

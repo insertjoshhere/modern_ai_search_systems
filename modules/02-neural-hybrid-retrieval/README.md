@@ -42,6 +42,14 @@ This motivates Era 3: if a single lookup isn't enough, *decompose and route*.
 - Chunking strategies and why they matter.
 - Evaluation: recall@k for retrieval, and re-ranking quality.
 
+> **In the workplace.** **Freshness** stops being abstract here. The Airbnb case
+> below (and Lab 2.2) measures the *cost of a single update* and shows it driving
+> a core architecture choice — frequent price/availability changes made a graph
+> index too expensive to keep fresh, so they chose IVF. Keeping embeddings
+> current as the corpus changes is a first-order design constraint, not an
+> afterthought. See
+> [cross-cutting concerns](../../resources/cross-cutting-concerns.md).
+
 ## Case study: Embedding-Based Retrieval at Airbnb
 
 Airbnb's engineering write-up on their first Embedding-Based Retrieval (EBR)

@@ -39,6 +39,13 @@ This wall is exactly what Era 2 (neural retrieval) was built to climb.
   surfer; damping and dangling nodes.
 - Evaluation basics: precision@k, recall, MRR, nDCG.
 
+> **In the workplace.** Two production realities land right here. **Permissions /
+> ACLs:** in a real system the index must filter results by who's allowed to see
+> what — enforced *during* retrieval, not bolted on after. **Freshness:** a live
+> corpus changes constantly, so you update the index incrementally instead of
+> rebuilding it. Both are introduced in
+> [cross-cutting concerns](../../resources/cross-cutting-concerns.md).
+
 ## Labs
 
 | Lab | Goal | Success criterion |

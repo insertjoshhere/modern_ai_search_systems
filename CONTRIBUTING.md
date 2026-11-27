@@ -26,6 +26,16 @@ The `README.md` follows the same sections, in order:
 The narrative links (wall → next era) are the point of the week; keep them
 explicit in every module/day.
 
+### Cross-cutting concerns
+
+Four production concerns — permissions/ACLs, freshness/incremental indexing,
+eval datasets & regression gating, and observability/cost attribution — are
+documented once in
+[`resources/cross-cutting-concerns.md`](./resources/cross-cutting-concerns.md).
+Don't duplicate them into every lesson. Where an era naturally raises one, add a
+short **"In the workplace"** callout that links to the reference. Hints, not a
+sixth day.
+
 ## Labs
 
 - **Exactly two labs per era/module.** Pick the two that best carry the era's

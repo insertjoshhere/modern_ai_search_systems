@@ -29,6 +29,12 @@ the story needs it.
 **Time commitment:** roughly one full day per era (about 5 days). Each day is a
 short concept read plus two hands-on labs.
 
+**Built for the modern workplace.** Alongside the algorithms, the week threads
+in the production realities a new hire or a retooling professional is expected
+to know — access control, keeping an index fresh, guarding quality against
+regressions, and attributing cost — as short in-context hints. See
+[cross-cutting concerns](./resources/cross-cutting-concerns.md).
+
 ---
 
 ## The core narrative arc: the 5 eras of AI search
@@ -66,6 +72,7 @@ Supporting material:
 
 - [Week plan](./SYLLABUS.md) — the day-by-day schedule and pacing.
 - [Shared resources](./resources/README.md) — datasets, glossary, reusable utilities.
+- [Cross-cutting concerns](./resources/cross-cutting-concerns.md) — the production realities (permissions/ACLs, freshness, eval & regression gating, observability/cost) that every era touches.
 - [Lab template](./labs/TEMPLATE.md) — the format every hands-on lab follows.
 
 ---

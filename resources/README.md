@@ -7,6 +7,7 @@ and reusable utilities.
 
 - [`setup.md`](./setup.md) — set up a working Python environment.
 - [`daily-timetable.md`](./daily-timetable.md) — the shared 9-to-5 day structure and the lesson-plan skeleton every day follows.
+- [`cross-cutting-concerns.md`](./cross-cutting-concerns.md) — production concerns (ACLs, freshness, eval/regression gating, observability/cost) that recur across every era.
 - [`glossary.md`](./glossary.md) — one-line definitions of the key terms per era.
 - `datasets/` — small, redistributable corpora and link graphs for the labs
   (TODO: add a toy document corpus and a toy web-link graph).

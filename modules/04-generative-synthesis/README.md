@@ -42,6 +42,14 @@ verification and backtracking.
 - Agentic **Deep Research** loops: plan, retrieve, critique, iterate.
 - Evaluation: faithfulness/groundedness, answer relevance, citation correctness.
 
+> **In the workplace.** Two concerns converge here. **Permissions:** never cite
+> or synthesize from a span the user isn't allowed to see — a citation can leak a
+> restricted document just as surely as returning it. **Eval & regression
+> gating:** the faithfulness check in Lab 4.2 is a regression test in spirit —
+> teams run exactly this kind of scored eval set automatically so a quality drop
+> is caught before it ships. See
+> [cross-cutting concerns](../../resources/cross-cutting-concerns.md).
+
 ## Labs
 
 | Lab | Goal | Success criterion |
