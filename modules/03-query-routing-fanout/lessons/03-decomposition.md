@@ -28,6 +28,115 @@ specific chain the answer needs.
 **Decomposition** breaks the question into smaller sub-questions, each of which
 *can* be answered by one lookup or tool call.
 
+## Techniques for decomposing
+
+There is no single way to split a query. The common techniques trade off along
+the same axes as everything else in this module — cheap-but-brittle vs.
+flexible-but-unreliable, and decide-up-front vs. adapt-as-you-go.
+
+**By how the split is produced:**
+
+- **Rule / pattern-based** — split on explicit structure: conjunctions ("and"),
+  enumerations, comparative phrasing ("compare X, Y, Z"). Cheap and predictable,
+  but breaks on anything not syntactically obvious — the heuristic analogue from
+  Lessons 3.1–3.2.
+
+  ```
+  "population of France and Japan"  --split on "and"-->  pop(France) ; pop(Japan)
+  ```
+
+- **LLM-prompted** — ask a model to rewrite the query into sub-questions. The
+  dominant modern method: it handles implicit structure, but can hallucinate
+  sub-questions, over-split, or miss a dependency.
+
+  ```
+  "Is the iPhone 17 a good deal?"  --model-->  price? · specs vs. iPhone 16? ·
+                                               reviews? · current discounts?
+  ```
+  (Note how "good deal" had no explicit structure for a rule to split on.)
+
+**By reasoning strategy (names students will meet in the literature):**
+
+- **Least-to-most** — break the query into an ordered chain of increasingly
+  complex sub-problems and solve them in sequence, each using prior answers. Maps
+  directly onto the dependent / multi-hop case below.
+
+  ```
+  "How many years was the longest-reigning monarch on the throne?"
+    1. Who is the longest-reigning monarch?        -> Louis XIV
+    2. How long did {1} reign?                     -> 72 years
+  ```
+
+- **Self-ask / chain-of-thought** — the model explicitly poses and answers
+  intermediate sub-questions before the final one.
+
+  ```
+  Q: "Who was older when they died, Einstein or Newton?"
+    Follow-up: age at death of Einstein? -> 76
+    Follow-up: age at death of Newton?   -> 84
+    So: Newton.
+  ```
+
+- **ReAct-style interleaving** — don't plan the whole split up front; alternate
+  reason → retrieve → reason, letting each retrieval shape the next sub-question.
+
+  ```
+  Thought: I need the CEO first.  -> Act: search "Acme CEO"   -> "Jane Doe"
+  Thought: now her start date.    -> Act: search "Jane Doe Acme start" -> 2021
+  (the second search could not be written until the first returned)
+  ```
+
+**By when the structure is decided:**
+
+- **Static / plan-first** — produce the full dependency graph up front, then
+  execute it. This is what the rest of this lesson describes.
+
+  ```
+  plan = [pop(France), pop(Japan), pop(Brazil)] ; then compare   # decided before any lookup runs
+  ```
+
+- **Dynamic / interleaved** — grow the plan as answers arrive (ReAct, iterative
+  retrieval). Better for multi-hop questions where you cannot even *phrase* the
+  next sub-question until the current one resolves.
+
+  ```
+  ask hop 1 -> read answer -> decide hop 2 from it -> ...            # plan grows as answers land
+  ```
+
+The independent-vs-dependent structure below is the *output* of decomposition;
+these are the *methods* that produce it.
+
+## Why keywords aren't enough (and where this is heading)
+
+The structure you need to split on usually isn't in the surface tokens at all,
+which is why rule/keyword decomposition hits a ceiling fast:
+
+- **Intent without keywords.** "Is the iPhone 17 a good deal?" has no "and", no
+  list, no comparative marker — yet it splits into price, specs, reviews, and
+  discounts. Those sub-questions come from *knowing what "good deal" implies*, not
+  from any token in the query.
+- **The same word, different splits.** "and" separates two sub-questions in
+  "population of France *and* Japan" but splits nothing in "research *and*
+  development spending." A keyword rule cannot tell them apart.
+- **Invisible dependencies.** "Capital of the country that won the 2022 World Cup"
+  contains no token announcing "this is two ordered hops." The dependency is
+  semantic — you only know the country is unknown by understanding the sentence.
+- **Paraphrase explosion.** The same decomposable question arrives a thousand
+  ways; rules enumerate surface forms and there are always more forms than rules —
+  the same open-world brittleness that sinks heuristic source selection in 3.2.
+
+The common thread: decomposition needs *meaning and implied structure*, and
+keywords only expose surface form — the same reason embeddings beat keyword
+matching for retrieval in Module 2.
+
+So **as of 2026 the dominant approach is LLM-driven and agentic**: the model does
+the splitting, and increasingly does it *dynamically* — interleaving reasoning
+with retrieval (ReAct-style), growing the plan as answers arrive rather than
+fixing it up front. The named techniques above (least-to-most, self-ask, CoT)
+have mostly been absorbed as *behaviors inside* that loop rather than competing
+methods. (This is a statement about the direction of the field, not a measured
+share of systems.)
+
 ## Independent vs. dependent sub-questions
 
 The structure of a decomposition matters as much as the pieces, because it

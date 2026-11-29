@@ -2,6 +2,11 @@
 
 **Tag:** [lecture] · **Block:** Concept 2 · **Day:** 3 — Learned Query Routing & Fan-Out
 
+> **Note:** This is the most infrastructure-flavored lesson in the module — a
+> systems bridge whose real payload is the compute-for-latency tradeoff that
+> motivates the cost-aware routing of Lessons 3.7 and 3.8, not a distributed-
+> systems deep-dive.
+
 ## Summary
 
 Sometimes it pays to launch work before you're sure you need it. This lesson
@@ -49,6 +54,43 @@ of compute and latency — which is precisely the calculation Lesson 3.8 makes a
 first-class budget. The more aggressive the speculation, the more you spend on
 work you discard.
 
+## A real-world example: hedged requests
+
+Speculative fan-out is not hypothetical — it is standard practice in large-scale
+serving, where it goes by **hedged (or backup) requests**. In a system that fans
+a query out to many backends, one slow replica (a *straggler*) drags the whole
+response's tail latency up. The fix is speculative: send the request, and if it
+has not returned by some threshold (say its p95), fire a **backup request** to
+another replica and take whichever returns first, cancelling the loser. You do
+redundant work precisely to cut the tail — the same compute-for-latency trade
+this lesson describes.
+
+**Who actually does this.** The technique comes out of Google's own
+infrastructure — Dean & Barroso describe backup requests running in production,
+with BigTable as the worked example — in *"The Tail at Scale"* (Communications of
+the ACM, 2013) ([paper](https://cacm.acm.org/research/the-tail-at-scale/)). It is
+no longer bespoke: hedging is a documented, off-the-shelf feature in **gRPC**
+(Google's open-source RPC framework, used across the industry), where a client can
+be configured with a hedging policy that sends copies of a request to multiple
+backends and takes the first response, cancelling the rest
+([gRPC docs](https://grpc.io/docs/guides/request-hedging/)); **Envoy** and the
+service meshes built on it support the same idea at the proxy layer. So adopting
+hedging today is often a config change, not a research project.
+
+It also quantifies the cost knob from the section above: "spend a little compute
+to buy a lot of latency" is exactly the budget Lesson 3.8 formalizes. (Commonly
+cited figures — large p99 reductions for modest extra load — come from
+open-source hedging libraries rather than the original paper, so treat the
+specific numbers as illustrative.)
+
+A within-model cousin worth naming is **speculative decoding** in LLM inference: a
+small, cheap *draft* model proposes several tokens and the large *target* model
+verifies them in one parallel pass, keeping the matches and discarding the rest —
+the CPU-speculation analogy from the top of this lesson, applied to token
+generation rather than sub-queries ([survey](https://arxiv.org/html/2401.07851v3)).
+It is the same principle one layer down, echoing the "same idea at several scales"
+point from Lesson 3.5.
+
 ## Diffusion-style fan-out (where the field is going)
 
 A newer direction, still maturing, pushes parallelism further: instead of firing
@@ -58,6 +100,23 @@ closer to how diffusion models denoise many possibilities simultaneously than to
 a decision tree walked one branch at a time. Treat this as a signpost, not a
 settled technique: the takeaway is that the frontier is moving toward *more*
 parallel speculation, which only sharpens the central tension.
+
+## Beyond search: the same idea in LLM inference
+
+Worth making explicit: of this lesson's three terms, only **fan-out** is natively
+a search concept. **Speculative decoding** and **diffusion-style generation** are
+LLM-*inference* techniques — a draft model guessing tokens for a verifier, or a
+diffusion language model refining many tokens in parallel rather than left to
+right. So the title phrase really sits at the intersection of two fields.
+
+That is the useful takeaway, not a coincidence: one latency-hiding principle —
+*do speculative, parallel work to avoid waiting* — shows up at **both layers of a
+modern search-plus-LLM stack**. The retrieval layer fans out across backends; the
+generation layer (the LLM that synthesizes the answer in Module 4) speculates and
+parallelizes internally. Same principle, two layers of the same pipeline. (If you
+reach for a source, use the speculative-decoding and diffusion-LM literature
+rather than an auto-generated search snippet, which may just be stitching the
+three words together.)
 
 ## The tension this sets up
 

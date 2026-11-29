@@ -90,9 +90,6 @@ Each concept is a separate file in [`./lessons/`](./lessons) with a one-paragrap
 
 ## Concept block 2 (13:15–14:15) — Paying for routing
 
-### The cost of naive routing [lecture]
-- [Latency and wasted compute from eager fan-out]
-
 ### Speculative & diffusion fan-out [lecture]
 - [Speculative execution; when running extra sub-queries early pays off]
 - [Diffusion-style parallel fan-out, briefly — where the field is going]

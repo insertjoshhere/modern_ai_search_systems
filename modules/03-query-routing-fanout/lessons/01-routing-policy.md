@@ -67,6 +67,39 @@ and a cheap guaranteed fallback, a learned policy for the ambiguous middle. Lab 
 builds a heuristic router first because you cannot tell whether a learned one is
 better until a simple baseline exists to beat.
 
+## Real-world examples
+
+Routing as a policy is not a classroom abstraction — it is a live production
+pattern. Three instances, from most to least formally documented:
+
+- **RouteLLM** (LMSYS / UC Berkeley Sky Computing Lab, 2024) — a learned router
+  that sends each query to a strong (expensive) or weak (cheap) model, trained on
+  human preference data. The released routers reportedly cut cost substantially
+  while holding most of GPT-4-level quality on standard benchmarks. This is the
+  cleanest cited example of the heuristic-vs-learned and quality-minus-cost
+  trade-offs this day is built around, and it feeds directly into Lesson 3.7.
+  ([blog](https://lmsys.org/blog/2024-07-01-routellm) ·
+  [paper, arXiv:2406.18665](https://arxiv.org/abs/2406.18665) ·
+  [code](https://github.com/lm-sys/routellm))
+- **Cluster → route → escalate cascades** — a documented two-stage policy: send
+  each query to its cheapest capable model, then escalate only low-quality
+  outputs to a stronger one, retaining ~97–99% of the strongest model's accuracy
+  at lower per-token cost. A real instance of the *"in what order, and how much"*
+  decision, previewing the fan-out and stop-condition logic of Lessons 3.4 and
+  3.8. ([arXiv:2606.27457](https://arxiv.org/pdf/2606.27457v1))
+- **"Auto" model selection in coding assistants** (e.g. Kiro, Cursor) — the
+  instance you are probably using right now. When the assistant is set to pick a
+  model automatically, it is running a router: given the request and its context
+  (task type, size, conversation state), it chooses which model to dispatch to,
+  balancing capability against cost and latency. The experts here are whole
+  models rather than search backends, but the gate is the same. Note this is an
+  *illustrative* example, not a cited one: the exact policy is proprietary and
+  not publicly documented, so treat it as a familiar shape of the pattern rather
+  than a specified system.
+
+The through-line: in every case a gate reads the request, picks a handler, and
+pays for picking wrong — exactly the policy defined above.
+
 ## The thread for the day
 
 Every later lesson is one decision of this policy made precise: *where* to send a

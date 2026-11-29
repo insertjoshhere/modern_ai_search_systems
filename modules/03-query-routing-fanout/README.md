@@ -37,10 +37,16 @@ evidence is weak.
 - Query **decomposition** and sub-query planning.
 - **Fan-out / scatter-gather** execution and result recombination.
 - **Mixture-of-Experts** and tool routing as the same idea applied to models and
-  APIs.
-- Speculative execution and when it pays off.
+  APIs — with the historical arc from the 1991 origin through the 2017 sparse
+  revival to frontier-scale models today.
+- Speculative execution and when it pays off (and the same latency-hiding idea in
+  LLM inference, e.g. speculative decoding).
 - Framing routing as an RL problem: states, actions, reward (answer quality
-  minus cost/latency).
+  minus cost/latency), and how it is trained in practice (offline, log-driven).
+- **LLM-era (2026) framing** throughout: LLM-driven decomposition, LLM
+  recombination (and its failure modes), and LLM calls dominating the cost term.
+- **The business lens:** cost-per-query × volume as a feature's unit economics,
+  and the budget as the justification an AI engineer gives to stakeholders.
 
 > **In the workplace.** This is where **observability & cost attribution** gets
 > real: once a request fans out to several backends, you need to see which ones
@@ -61,9 +67,36 @@ Labs live in [`./labs/`](./labs).
 
 ## Readings
 
-- TODO: survey on query decomposition / multi-hop QA.
-- TODO: Mixture-of-Experts routing (e.g. Shazeer et al.).
-- TODO: tool-use / function-routing references.
+Mixture-of-Experts (Lesson 3.5):
+- Jacobs, Jordan, Nowlan & Hinton, "Adaptive Mixtures of Local Experts" (*Neural
+  Computation*, 1991) — the origin.
+- Shazeer et al., "Outrageously Large Neural Networks: The Sparsely-Gated
+  Mixture-of-Experts Layer" (2017) — the sparse revival behind modern LLM MoE.
+
+Learned routing & cost–quality tradeoff (Lessons 3.1, 3.7, 3.8):
+- [RouteLLM](https://lmsys.org/blog/2024-07-01-routellm) · ["Learning to Route
+  LLMs with Preference Data," arXiv:2406.18665](https://arxiv.org/abs/2406.18665)
+  · [code](https://github.com/lm-sys/routellm).
+- Netflix tech blog — [recommendations as a contextual bandit / long-term
+  reward](https://netflixtechblog.com/recommending-for-long-term-member-satisfaction-at-netflix-ac15cada49ef);
+  [infra for contextual bandits and
+  RL](https://netflixtechblog.com/ml-platform-meetup-infra-for-contextual-bandits-and-reinforcement-learning-4a90305948ef).
+- [Cost-Aware Query Routing in RAG (arXiv:2606.02581)](https://arxiv.org/pdf/2606.02581.pdf).
+
+Fan-out, latency & budgeting (Lessons 3.4, 3.6, 3.8):
+- Dean & Barroso, ["The Tail at Scale" (CACM,
+  2013)](https://cacm.acm.org/research/the-tail-at-scale/) — hedged/backup
+  requests; [gRPC request hedging](https://grpc.io/docs/guides/request-hedging/).
+- ["Efficient and Effective Tail Latency Minimization in Multi-Stage Retrieval
+  Systems" (arXiv:1704.03970)](https://arxiv.org/pdf/1704.03970v2) — per-query
+  performance budgets.
+- Speculative decoding survey ([arXiv:2401.07851](https://arxiv.org/html/2401.07851v3))
+  — the latency-hiding idea inside LLM inference.
+
+> These support the methods taught here (bandit framing, hedging, per-query
+> budgets); the `reward = quality − λ·cost` router with an explicit λ is the
+> module's own synthesis rather than a direct quote from any one source. TODO:
+> add a dedicated multi-hop QA / decomposition survey.
 
 ## Checkpoint
 
